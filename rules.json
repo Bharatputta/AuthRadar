@@ -1,0 +1,1 @@
+{"brute_force": {"threshold": 9, "window_sec": 120}, "spraying": {"min_users": 4, "window_sec": 300}, "enumeration": {"min_users": 4, "window_sec": 300}, "distributed": {"min_ips": 4, "window_sec": 600}, "web_scan": {"threshold": 10, "window_sec": 120}, "off_hours": {"start": 0, "end": 5}}

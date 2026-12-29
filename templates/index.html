@@ -1,0 +1,180 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>AuthRadar</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f1f4f9;--side:#ffffff;--card:#ffffff;--ink:#14203a;--mut:#64748b;--line:#e2e8f0;--acc:#4f6bff;--accbg:#eef1ff;
+--Critical:#e5384f;--High:#f08a24;--Medium:#e0b100;--Low:#3aa6a0;--shadow:0 1px 2px rgba(20,32,58,.06),0 8px 24px rgba(20,32,58,.05)}
+[data-theme=dark]{--bg:#0b1220;--side:#0f1829;--card:#131d31;--ink:#e7ecf6;--mut:#8493ad;--line:#22304a;--acc:#7b93ff;--accbg:#1b2748;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Inter,system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:232px;background:var(--side);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;padding:4px 10px 18px}
+.logo{width:32px;height:32px;border-radius:9px;background:conic-gradient(from 200deg,var(--acc),#38d1c4,var(--acc));display:grid;place-items:center}
+.logo i{width:12px;height:12px;border:2px solid #fff;border-radius:50%;display:block}
+aside a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500}
+aside a:hover,aside a.on{background:var(--accbg);color:var(--acc)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--mut);padding:10px}
+.wrap{flex:1;min-width:0}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--side);position:sticky;top:0;z-index:5}
+header h2{margin:0;font-size:17px}.sp{flex:1}
+.live{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;text-decoration:none}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+main{padding:24px 28px;display:grid;gap:18px;max-width:1400px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.row1{display:grid;grid-template-columns:1.1fr repeat(4,1fr);gap:14px}
+.kpi{position:relative;overflow:hidden}.kpi small{color:var(--mut)}.kpi b{display:block;font-size:34px;line-height:1.1;margin-top:4px}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.risk{display:flex;align-items:center;gap:16px}.risk svg{flex:none}.risk b{font-size:13px;display:block}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:14px}.row3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+.att{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.att:last-child{border:0}.att .bar{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.att .bar span{display:block;height:100%;background:var(--acc)}.att code{width:130px;font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;font:inherit}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+input.s{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:7px 12px;border-radius:8px;min-width:200px;font:inherit}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:12.5px;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr{cursor:pointer}tbody tr:hover{background:var(--accbg)}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.src{padding:2px 8px;border-radius:6px;background:var(--accbg);color:var(--acc);font-size:12px;margin-right:4px}
+.sc{display:inline-block;width:60px;height:6px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}.sc span{display:block;height:100%;background:var(--c)}
+#drawer{position:fixed;top:0;right:0;width:min(440px,100%);height:100vh;background:var(--side);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s;z-index:20;padding:22px;overflow-y:auto}
+#drawer.open{transform:none;box-shadow:-20px 0 40px rgba(0,0,0,.25)}
+.tl{border-left:2px solid var(--line);margin:14px 0 0 6px;padding-left:16px}
+.ev{position:relative;padding:0 0 12px;font-size:13px}.ev:before{content:"";position:absolute;left:-23px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid var(--side)}
+.ev small{color:var(--mut)}
+@media(max-width:1100px){.row1{grid-template-columns:repeat(2,1fr)}.row2,.row3{grid-template-columns:1fr}aside{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1100px){.two{grid-template-columns:1fr}}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--acc);background:var(--accbg);color:var(--acc)}.drop input{display:none}
+select.s{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:7px 10px;border-radius:8px;font:inherit}
+.li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}.li .g{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ok{color:#22a559}.bad{color:var(--Critical)}.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px}
+.rgrp{padding:10px 0;border-bottom:1px solid var(--line)}.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}.rg label{display:block}
+input.n{width:100%}textarea.code{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px;font:12.5px/1.5 Consolas,monospace;resize:vertical}
+select.st{padding:4px 8px;border-color:var(--c);color:var(--c);font-weight:600}
+</style></head><body>
+<aside><div class="brand"><span class="logo"><i></i></span>AuthRadar</div>
+<a class="on" href="#overview">Overview</a><a href="#attackers">Top attackers</a><a href="#sources">Upload &amp; notify</a><a href="#tools">Rules &amp; blocklist</a><a href="#alerts">Alerts</a><a href="/report.pdf">Incident report</a>
+<div class="side-foot">Rules: edit <code>config.py</code><br>Scans every 5 seconds</div></aside>
+<div class="wrap">
+<header><h2 id="overview">Security overview</h2><div class="sp"></div>
+<div class="live"><span class="dot"></span><span id="upd">Connecting…</span></div>
+<button class="btn" id="theme">Light / Dark</button><a class="btn p" href="/report.pdf">Download report</a></header>
+<main>
+<section class="row1">
+ <div class="card risk"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="ring" cx="46" cy="46" r="38" fill="none" stroke="var(--Critical)" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8" transform="rotate(-90 46 46)" style="transition:stroke-dashoffset .8s"/><text id="rs" x="46" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">0</text></svg><div><small style="color:var(--mut)">Threat level</small><b id="rl" style="font-size:20px">–</b><small id="rt" style="color:var(--mut)"></small></div></div>
+ <div class="card kpi" style="--c:var(--Critical)"><small>Critical</small><b id="k0">0</b></div>
+ <div class="card kpi" style="--c:var(--High)"><small>High</small><b id="k1">0</b></div>
+ <div class="card kpi" style="--c:var(--Medium)"><small>Medium</small><b id="k2">0</b></div>
+ <div class="card kpi" style="--c:var(--Low)"><small>Low</small><b id="k3">0</b></div>
+</section>
+<section class="row2"><div class="card"><h3>Failed attempts over time <span style="color:var(--mut);font-weight:400" id="evn"></span></h3><canvas id="tl" height="95"></canvas></div>
+<div class="card"><h3>Severity split</h3><canvas id="sev" height="190"></canvas></div></section>
+<section class="row3" id="attackers">
+ <div class="card"><h3>Top attacking IPs</h3><div id="top"></div></div>
+ <div class="card"><h3>Alerts by rule</h3><canvas id="rules" height="210"></canvas></div>
+ <div class="card"><h3>Alerts by log source</h3><canvas id="srcs" height="210"></canvas></div>
+</section>
+<section class="two" id="sources">
+<div class="card"><h3>Upload log files <select class="s" id="srcsel"><option value="auto">Auto-detect type</option><option value="linux">Linux auth</option><option value="windows">Windows security</option><option value="web">Web server</option><option value="app">Application</option></select></h3>
+<label class="drop" id="drop"><input type="file" id="file" multiple>Drop log files here or click to browse<br><small>.log / .txt, up to 20 MB each</small></label>
+<div id="upmsg" style="margin:10px 0;font-size:13px"></div><div id="uplist"></div></div>
+<div class="card"><h3>Notifications <button class="btn" id="testbtn">Send test alert</button></h3>
+<div id="chan" style="margin-bottom:8px"></div><div id="notes"></div></div></section>
+<section class="two" id="tools">
+<div class="card"><h3>Detection rules <span class="chips"><button class="btn" id="rreset">Reset defaults</button><button class="btn p" id="rsave">Save rules</button></span></h3>
+<div id="rules-form"></div><div id="rmsg" style="font-size:13px;margin-top:10px"></div></div>
+<div class="card"><h3>Block list <span class="chips"><select class="s" id="bfmt"><option value="iptables">iptables (Linux)</option><option value="ufw">ufw (Ubuntu)</option><option value="windows">Windows firewall</option><option value="nginx">Nginx deny</option><option value="list">Plain IP list</option></select>
+<select class="s" id="bmin"><option value="Critical">Critical only</option><option value="High" selected>High and above</option><option value="Medium">Medium and above</option></select></span></h3>
+<textarea class="code" id="btxt" rows="9" readonly></textarea>
+<div class="chips" style="margin-top:10px"><small id="bnote" style="flex:1;color:var(--mut)"></small><button class="btn" id="bcopy">Copy</button><button class="btn p" id="bdl">Download</button></div></div></section>
+<section class="card" id="alerts"><h3>Alerts <span class="chips" id="chips"></span></h3>
+<div style="margin-bottom:12px"><div class="chips"><input class="s" id="q" placeholder="Search IP, user or rule"><select class="s" id="sf"><option value="Open">Open alerts</option><option value="All">All statuses</option><option>New</option><option>Investigating</option><option>Resolved</option></select></div></div>
+<div class="tw"><table><thead><tr><th>Severity</th><th>Rule</th><th>Source IP</th><th>Target</th><th>Attempts</th><th>Risk</th><th>First seen</th><th>Last seen</th><th>Sources</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main></div>
+<div id="drawer"><button class="btn" onclick="drawer.classList.remove('open')" style="float:right">Close</button><div id="dc"></div></div>
+<script>
+const $=id=>document.getElementById(id),SEV=['Critical','High','Medium','Low'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+let DATA={alerts:[],stats:{}},filter='All',charts={};
+$('theme').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme=='dark'?'light':'dark';render()};
+function chart(id,cfg){charts[id]&&charts[id].destroy();Chart.defaults.color=cv('mut');Chart.defaults.borderColor=cv('line');cfg.options=Object.assign({animation:false,maintainAspectRatio:true},cfg.options);charts[id]=new Chart($(id),cfg)}
+function render(){
+ const {alerts,stats}=DATA; if(!stats.sev)return;
+ $('upd').textContent='Live · scan '+stats.updated; $('evn').textContent=stats.events+' events parsed';
+ SEV.forEach((s,i)=>$('k'+i).textContent=stats.sev[s]||0);
+ const top=Math.max(0,...alerts.filter(a=>a.status!='Resolved').map(a=>a.score)),lvl=top>=80?'Critical':top>=60?'High':top>=35?'Medium':alerts.length?'Low':'Safe';
+ $('ring').style.strokeDashoffset=238.8*(1-Math.min(top,100)/100);$('ring').style.stroke=cv(lvl=='Safe'?'Low':lvl);$('rs').textContent=top;$('rl').textContent=lvl;$('rt').textContent=alerts.length+' active alerts';
+ chart('tl',{type:'line',data:{labels:stats.timeline.map(t=>t[0]),datasets:[{label:'Failures',data:stats.timeline.map(t=>t[1]),borderColor:cv('Critical'),backgroundColor:cv('Critical')+'33',fill:true,tension:.35,pointRadius:2}]},options:{plugins:{legend:{display:false}}}});
+ chart('sev',{type:'doughnut',data:{labels:SEV,datasets:[{data:SEV.map(s=>stats.sev[s]||0),backgroundColor:SEV.map(cv),borderWidth:0}]},options:{cutout:'68%',plugins:{legend:{position:'bottom'}}}});
+ chart('rules',{type:'bar',data:{labels:Object.keys(stats.rules),datasets:[{data:Object.values(stats.rules),backgroundColor:cv('acc'),borderRadius:5}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}});
+ const sc={};alerts.forEach(a=>a.sources.split(',').forEach(s=>s&&(sc[s]=(sc[s]||0)+1)));
+ chart('srcs',{type:'polarArea',data:{labels:Object.keys(sc),datasets:[{data:Object.values(sc),backgroundColor:['#7b93ffcc','#38d1c4cc','#f08a24cc','#e5384fcc']}]},options:{plugins:{legend:{position:'bottom'}}}});
+ const byip={};alerts.forEach(a=>{if(a.ip.includes('...'))return;byip[a.ip]=Math.max(byip[a.ip]||0,a.score)});
+ $('top').innerHTML=Object.entries(byip).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([ip,s])=>`<div class="att" onclick="openIp('${esc(ip)}')"><code>${esc(ip)}</code><div class="bar"><span style="width:${s}%;background:${cv(s>=80?'Critical':s>=60?'High':'Medium')}"></span></div><b>${s}</b></div>`).join('')||'<small>No attackers detected.</small>';
+ $('chips').innerHTML=['All',...SEV].map(f=>`<button class="chip ${f==filter?'on':''}" onclick="filter='${f}';render()">${f}${f=='All'?'':' '+(stats.sev[f]||0)}</button>`).join('');
+ const q=$('q').value.toLowerCase();
+ const rows=alerts.map((a,i)=>[a,i]).filter(([a])=>(filter=='All'||a.severity==filter)&&(sf=='All'||(sf=='Open'?a.status!='Resolved':a.status==sf))&&(JSON.stringify(a).toLowerCase().includes(q)));
+ $('rows').innerHTML=rows.map(([a,i])=>`<tr onclick="openAlert(${i})" style="--c:${cv(a.severity)}"><td><span class="badge">${a.severity}</span></td><td>${esc(a.rule)}</td><td><code>${esc(a.ip)}</code></td><td>${esc(a.user||'-')}</td><td>${a.count}</td><td><span class="sc"><span style="width:${a.score}%"></span></span>${a.score}</td><td>${esc(a.first.slice(11,19)||'–')}</td><td>${esc(a.last.slice(11,19)||'–')}</td><td>${a.sources.split(',').map(s=>`<span class="src">${esc(s)}</span>`).join('')}</td><td>${statusSel(a)}</td></tr>`).join('')||'<tr><td colspan="10" style="color:var(--mut)">No alerts match. Run <code>python gen_logs.py</code> to create demo logs.</td></tr>';
+}
+async function openIp(ip,a){
+ const ev=await (await fetch('/api/ip/'+encodeURIComponent(ip))).json();
+ const col={fail:'Critical',invalid_user:'High',web_probe:'Medium',success:'Low'};
+ $('dc').innerHTML=`<h2 style="margin:4px 0">${esc(ip)}</h2>`+(a?`<p><span class="badge" style="--c:${cv(a.severity)}">${a.severity}</span> <b>${esc(a.rule)}</b><br><small style="color:var(--mut)">${esc(a.detail)}</small></p>`:'')
+ +(a?statusBox(a):'')+`<h3>Attack timeline <small style="color:var(--mut)">${ev.length} events</small></h3><div class="tl">`+(ev.map(e=>`<div class="ev" style="--c:${cv(col[e.event]||'mut')}"><b>${esc(e.event.replace('_',' '))}</b> ${e.user?'as <code>'+esc(e.user)+'</code>':''}<br><small>${esc(e.ts.slice(11,19))} · ${esc(e.source)}</small></div>`).join('')||'<small>No events.</small>')+'</div>';
+ $('drawer').classList.add('open');
+}
+function openAlert(i){const a=DATA.alerts[i];openIp(a.ip.split(',')[0].replace('...','').trim(),a)}
+
+function renderSide(){
+ const d=DATA;
+ $('uplist').innerHTML=(d.uploads||[]).map(u=>`<div class="li"><span class="src">${esc(u.source)}</span><span class="g">${esc(u.name)}</span><small style="color:var(--mut)">${u.events} events</small><button class="x" title="Remove" onclick="delUp('${esc(u.file)}')">&times;</button></div>`).join('')||'<small style="color:var(--mut)">No uploaded files yet.</small>';
+ $('chan').innerHTML=(d.channels||[]).length?`Active: ${d.channels.map(c=>`<span class="src">${c}</span>`).join('')} <small style="color:var(--mut)">sends ${esc(d.min_severity)}+ alerts</small>`:'<small style="color:var(--mut)">No channel enabled. Set <code>enabled: True</code> for email or telegram in config.py, then restart.</small>';
+ $('notes').innerHTML=(d.notices||[]).map(n=>`<div class="li"><small style="color:var(--mut)">${esc(n.time)}</small><span class="g">${esc(n.subject)}</span>${Object.entries(n.result).map(([k,v])=>`<small class="${v=='sent'?'ok':'bad'}" title="${esc(v)}">${esc(k)}: ${v=='sent'?'sent':'failed'}</small>`).join(' ')}</div>`).join('')||'<small style="color:var(--mut)">No notifications sent yet.</small>';
+}
+async function sendFiles(files){
+ if(!files.length)return; const fd=new FormData();[...files].forEach(f=>fd.append('file',f));fd.append('source',$('srcsel').value);
+ $('upmsg').textContent='Analysing…';
+ try{const r=await (await fetch('/api/upload',{method:'POST',body:fd})).json();
+  $('upmsg').innerHTML=r.map(x=>x.ok?`<div class="ok">${esc(x.name)}: ${x.events} events parsed as ${esc(x.source)}</div>`:`<div class="bad">${esc(x.name)}: ${esc(x.msg)}</div>`).join('');
+ }catch(e){$('upmsg').innerHTML='<div class="bad">Upload failed (file too large?)</div>'}
+ $('file').value='';load();
+}
+async function delUp(f){await fetch('/api/uploads/'+encodeURIComponent(f),{method:'DELETE'});load()}
+$('file').onchange=e=>sendFiles(e.target.files);
+['dragover','dragenter'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+$('drop').addEventListener('drop',e=>sendFiles(e.dataTransfer.files));
+$('testbtn').onclick=async()=>{await fetch('/api/test-alert',{method:'POST'});load()};
+
+let sf='Open',BL='';
+const STS=['New','Investigating','Resolved'],stc={New:'Critical',Investigating:'Medium',Resolved:'Low'};
+function statusSel(a){return `<select class="s st" style="--c:${cv(stc[a.status])}" onclick="event.stopPropagation()" onchange="saveStatus('${a.key}',this.value)">${STS.map(s=>`<option ${s==a.status?'selected':''}>${s}</option>`).join('')}</select>`}
+function statusBox(a){return `<div class="card" style="padding:12px;margin:12px 0"><b>Status</b> ${statusSel(a)}<input class="s" style="width:100%;margin-top:8px" placeholder="Analyst note" value="${esc(a.note||'')}" onchange="saveStatus('${a.key}',undefined,this.value)"></div>`}
+async function saveStatus(key,status,note){const a=DATA.alerts.find(x=>x.key==key)||{};
+ await fetch('/api/alerts/status',{method:'POST',body:JSON.stringify({key,status:status??a.status,note:note??a.note??''})});document.activeElement.blur();load()}
+$('sf').onchange=e=>{sf=e.target.value;render()};
+const RL={brute_force:['Brute force',{threshold:'Failed attempts',window_sec:'Within (seconds)'}],spraying:['Password spraying',{min_users:'Accounts targeted',window_sec:'Within (seconds)'}],enumeration:['Account enumeration',{min_users:'Invalid usernames',window_sec:'Within (seconds)'}],distributed:['Distributed attack',{min_ips:'Source IPs',window_sec:'Within (seconds)'}],web_scan:['Web scanning',{threshold:'Error responses',window_sec:'Within (seconds)'}],off_hours:['Off-hours login',{start:'From hour (0-23)',end:'To hour (0-24)'}]};
+async function loadRules(){const {rules}=await (await fetch('/api/rules')).json();
+ $('rules-form').innerHTML=Object.entries(RL).map(([g,[t,f]])=>`<div class="rgrp"><b>${t}</b><div class="rg">${Object.entries(f).map(([k,l])=>`<label><small style="color:var(--mut)">${l}</small><input class="s n" type="number" data-g="${g}" data-k="${k}" value="${rules[g][k]}"></label>`).join('')}</div></div>`).join('')}
+$('rsave').onclick=async()=>{const body={};document.querySelectorAll('#rules-form input').forEach(i=>{(body[i.dataset.g]=body[i.dataset.g]||{})[i.dataset.k]=i.value});
+ const r=await fetch('/api/rules',{method:'POST',body:JSON.stringify(body)});$('rmsg').innerHTML=r.ok?'<span class="ok">Saved. Logs re-analysed with the new rules.</span>':'<span class="bad">Invalid value. Use whole numbers.</span>';loadRules();load()};
+$('rreset').onclick=async()=>{await fetch('/api/rules',{method:'POST',body:JSON.stringify({reset:true})});$('rmsg').innerHTML='<span class="ok">Default rules restored.</span>';loadRules();load()};
+async function loadBL(){const r=await (await fetch(`/api/blocklist?fmt=${$('bfmt').value}&min=${$('bmin').value}`)).json();
+ if(r.text!==BL||!$('btxt').value){BL=r.text;$('btxt').value=r.text||'# Nothing to block at this severity.'}
+ $('bnote').textContent=r.count+' public IP(s)'+(r.skipped.length?' · skipped internal: '+r.skipped.join(', '):'')}
+$('bfmt').onchange=$('bmin').onchange=()=>{BL='';loadBL()};
+$('bcopy').onclick=async()=>{await navigator.clipboard.writeText(BL);$('bcopy').textContent='Copied';setTimeout(()=>$('bcopy').textContent='Copy',1500)};
+$('bdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BL],{type:'text/plain'}));a.download='authradar_blocklist_'+$('bfmt').value+'.txt';a.click()};
+$('q').oninput=render;
+async function load(){try{const nd=await (await fetch('/api/data')).json();if(document.activeElement.classList.contains('st'))return;DATA=nd;render();renderSide();loadBL()}catch(e){$('upd').textContent='Disconnected'}}
+loadRules();load();setInterval(load,5000);
+</script></body></html>
